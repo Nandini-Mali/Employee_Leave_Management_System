@@ -9,7 +9,7 @@ import java.util.List;
 
 public class LeaveRepository {
 
-    // Apply for leave
+  // Apply for leave
     public boolean saveLeave(LeaveRequest leave) throws SQLException {
 
         String sql = "INSERT INTO leave_requests "
@@ -30,7 +30,7 @@ public class LeaveRepository {
         }
     }
 
-    // Get all leave requests
+ // Get all leave requests
     public List<LeaveRequest> getAllLeaves() throws SQLException {
 
         List<LeaveRequest> leaves = new ArrayList<>();
@@ -49,7 +49,7 @@ public class LeaveRepository {
         return leaves;
     }
 
-    // Get employee leave requests
+  // Get employee leave requests
     public List<LeaveRequest> getEmployeeLeaves(String employeeName)
             throws SQLException {
 
@@ -73,7 +73,7 @@ public class LeaveRepository {
         return leaves;
     }
 
-    // Check overlapping leave
+ // Check overlapping leave
     public boolean hasOverlappingLeave(
             String employeeName,
             Date startDate,
@@ -97,7 +97,7 @@ public class LeaveRepository {
         }
     }
 
-    // Approve or reject leave
+ // Approve or reject leave
     public boolean updateLeaveStatus(long id, LeaveStatus status)
             throws SQLException {
 
@@ -114,7 +114,7 @@ public class LeaveRepository {
         }
     }
 
-    // Convert database row into Java object
+ // Convert database row into Java object
     private LeaveRequest mapLeave(ResultSet rs) throws SQLException {
 
         LeaveRequest leave = new LeaveRequest();
