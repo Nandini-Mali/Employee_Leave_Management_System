@@ -3,86 +3,86 @@ package com.nexora.leavemanagement.model;
 import java.time.LocalDate;
 
 public class LeaveRequest {
-	private long id;
-	private String employeeName;
-	private LeaveType leaveType;
-	private LocalDate startDate;
-	private LocalDate endDate;
-	private String reason;
-	private LeaveStatus status;
-	
-	 public LeaveRequest() {
-	        this.status = LeaveStatus.PENDING;
-	    }
 
-	public LeaveRequest(String employeeName, LeaveType leaveType, LocalDate startDate, LocalDate endDate,
-			String reason) {
-		
-		this.employeeName = employeeName;
-		this.leaveType = leaveType;
-		this.startDate = startDate;
-		this.endDate = endDate;
-		this.reason = reason;
-		this.status = LeaveStatus.PENDING;
-	}
+    private long id;
+    private String employeeName;
+    private LeaveType leaveType;
+    private LocalDate startDate;
+    private LocalDate endDate;
+    private String reason;
+    private LeaveStatus status;
 
-	public long getId() {
-		return id;
-	}
+    public LeaveRequest() {
+        this.status = LeaveStatus.PENDING;
+    }
 
-	public void setId(long id) {
-		this.id = id;
-	}
+    public LeaveRequest(String employeeName,
+                        LeaveType leaveType,
+                        LocalDate startDate,
+                        LocalDate endDate,
+                        String reason) {
 
-	public String getEmployeeName() {
-		return employeeName;
-	}
+        this.employeeName = employeeName;
+        this.leaveType = leaveType;
+        this.startDate = startDate;
+        this.endDate = endDate;
+        this.reason = reason;
+        this.status = LeaveStatus.PENDING;
+    }
 
-	public void setEmployeeName(String employeeName) {
-		this.employeeName = employeeName;
-	}
+    public long getId() {
+        return id;
+    }
 
-	public LeaveType getLeaveType() {
-		return leaveType;
-	}
+    public void setId(long id) {
+        this.id = id;
+    }
 
-	public void setLeaveType(LeaveType leaveType) {
-		this.leaveType = leaveType;
-	}
+    public String getEmployeeName() {
+        return employeeName;
+    }
 
-	public LocalDate getStartDate() {
-		return startDate;
-	}
+    public void setEmployeeName(String employeeName) {
+        this.employeeName = employeeName;
+    }
 
-	public void setStartDate(LocalDate startDate) {
-		this.startDate = startDate;
-	}
+    public LeaveType getLeaveType() {
+        return leaveType;
+    }
 
-	public LocalDate getEndDate() {
-		return endDate;
-	}
+    public void setLeaveType(LeaveType leaveType) {
+        this.leaveType = leaveType;
+    }
 
-	public void setEndDate(LocalDate endDate) {
-		this.endDate = endDate;
-	}
+    public LocalDate getStartDate() {
+        return startDate;
+    }
 
-	public String getReason() {
-		return reason;
-	}
+    public void setStartDate(LocalDate startDate) {
+        this.startDate = startDate;
+    }
 
-	public void setReason(String reason) {
-		this.reason = reason;
-	}
+    public LocalDate getEndDate() {
+        return endDate;
+    }
 
-	public LeaveStatus getStatus() {
-		return status;
-	}
+    public void setEndDate(LocalDate endDate) {
+        this.endDate = endDate;
+    }
 
-	public void setStatus(LeaveStatus status) {
-		this.status = status;
-	}
-	
-	
+    public String getReason() {
+        return reason;
+    }
 
+    public void setReason(String reason) {
+        this.reason = reason;
+    }
 
+    public LeaveStatus getStatus() {
+        return status;
+    }
+
+    public void setStatus(LeaveStatus status) {
+        this.status = status;
+    }
 }

@@ -1,23 +1,35 @@
 package com.nexora.leavemanagement.service;
 
-import com.nexora.leavemanagement.model.*;
+import com.nexora.leavemanagement.model.LeaveRequest;
+import com.nexora.leavemanagement.model.LeaveType;
+import com.nexora.leavemanagement.model.LeaveStatus;
+
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
-import java.util.List;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 class LeaveServiceTest {
 
-    private final LeaveService service = new LeaveService();
+    private final LeaveService service =
+            new LeaveService();
 
-    // 1. Valid Leave Request
+    private String uniqueName() {
+
+        return "Tester"
+                + UUID.randomUUID()
+                .toString()
+                .replace("-", "")
+                .replaceAll("[0-9]", "a");
+    }
+
     @Test
     void testValidLeaveRequest() throws Exception {
 
         LeaveRequest leave = new LeaveRequest(
-                "ValidTester",
+                uniqueName(),
                 LeaveType.CASUAL_LEAVE,
                 LocalDate.now().plusDays(10),
                 LocalDate.now().plusDays(11),
@@ -27,7 +39,6 @@ class LeaveServiceTest {
         assertTrue(service.applyLeave(leave));
     }
 
-    // 2. Invalid Employee Name
     @Test
     void testInvalidEmployeeName() {
 
@@ -45,12 +56,11 @@ class LeaveServiceTest {
         );
     }
 
-    // 3. Invalid Date Range
     @Test
     void testInvalidDateRange() {
 
         LeaveRequest leave = new LeaveRequest(
-                "Rahul",
+                uniqueName(),
                 LeaveType.SICK_LEAVE,
                 LocalDate.now().plusDays(5),
                 LocalDate.now().plusDays(2),
@@ -63,12 +73,11 @@ class LeaveServiceTest {
         );
     }
 
-    // 4. Missing Reason
     @Test
     void testMissingReason() {
 
         LeaveRequest leave = new LeaveRequest(
-                "Rahul",
+                uniqueName(),
                 LeaveType.CASUAL_LEAVE,
                 LocalDate.now().plusDays(1),
                 LocalDate.now().plusDays(2),
@@ -81,25 +90,28 @@ class LeaveServiceTest {
         );
     }
 
-    // 5. Overlapping Leave
     @Test
     void testOverlappingLeave() throws Exception {
 
-        LocalDate start = LocalDate.now().plusDays(20);
-        LocalDate end = LocalDate.now().plusDays(22);
+        String name = uniqueName();
 
-        LeaveRequest firstLeave = new LeaveRequest(
-                "OverlapTester",
+        LocalDate start =
+                LocalDate.now().plusDays(20);
+
+        LocalDate end = start.plusDays(2);
+
+        LeaveRequest first = new LeaveRequest(
+                name,
                 LeaveType.CASUAL_LEAVE,
                 start,
                 end,
                 "First leave"
         );
 
-        assertTrue(service.applyLeave(firstLeave));
+        assertTrue(service.applyLeave(first));
 
-        LeaveRequest secondLeave = new LeaveRequest(
-                "OverlapTester",
+        LeaveRequest second = new LeaveRequest(
+                name,
                 LeaveType.SICK_LEAVE,
                 start.plusDays(1),
                 end.plusDays(1),
@@ -108,16 +120,17 @@ class LeaveServiceTest {
 
         assertThrows(
                 IllegalArgumentException.class,
-                () -> service.applyLeave(secondLeave)
+                () -> service.applyLeave(second)
         );
     }
 
-    // 6. Approve Leave
     @Test
     void testApproveLeave() throws Exception {
 
+        String name = uniqueName();
+
         LeaveRequest leave = new LeaveRequest(
-                "ApprovalTester",
+                name,
                 LeaveType.CASUAL_LEAVE,
                 LocalDate.now().plusDays(30),
                 LocalDate.now().plusDays(31),
@@ -126,22 +139,27 @@ class LeaveServiceTest {
 
         assertTrue(service.applyLeave(leave));
 
-        List<LeaveRequest> leaves =
-                service.getEmployeeLeaves("ApprovalTester");
-
-        assertFalse(leaves.isEmpty());
-
-        long id = leaves.get(0).getId();
+        long id = service.getEmployeeLeaves(name)
+                .get(0).getId();
 
         assertTrue(service.approveLeave(id));
+
+        assertFalse(service.approveLeave(id));
+
+        assertEquals(
+                LeaveStatus.APPROVED,
+                service.getEmployeeLeaves(name)
+                        .get(0).getStatus()
+        );
     }
 
-    // 7. Reject Leave
     @Test
     void testRejectLeave() throws Exception {
 
+        String name = uniqueName();
+
         LeaveRequest leave = new LeaveRequest(
-                "RejectionTester",
+                name,
                 LeaveType.SICK_LEAVE,
                 LocalDate.now().plusDays(40),
                 LocalDate.now().plusDays(41),
@@ -150,25 +168,23 @@ class LeaveServiceTest {
 
         assertTrue(service.applyLeave(leave));
 
-        List<LeaveRequest> leaves =
-                service.getEmployeeLeaves("RejectionTester");
-
-        assertFalse(leaves.isEmpty());
-
-        long id = leaves.get(0).getId();
+        long id = service.getEmployeeLeaves(name)
+                .get(0).getId();
 
         assertTrue(service.rejectLeave(id));
+
+        assertEquals(
+                LeaveStatus.REJECTED,
+                service.getEmployeeLeaves(name)
+                        .get(0).getStatus()
+        );
     }
 
-// 8. Empty Leave List
     @Test
     void testEmptyLeaveList() throws Exception {
 
-        List<LeaveRequest> leaves =
-                service.getEmployeeLeaves(
-                        "EmployeeWithNoLeaves_12345"
-                );
-
-        assertTrue(leaves.isEmpty());
+        assertTrue(
+                service.getEmployeeLeaves(uniqueName()).isEmpty()
+        );
     }
 }

@@ -1,18 +1,12 @@
 package com.nexora.leavemanagement.util;
 
-public class InputValidator {
+public final class InputValidator {
+
+    private InputValidator() {
+    }
 
     public static String sanitize(String input) {
-
-        if (input == null) {
-            return "";
-        }
-
-        String value = input.trim()
-                .replaceAll("(?i)<script\\b[^>]*>.*?</script\\s*>", "")
-                .replaceAll("\\p{Cntrl}", "");
-
-        return value;
+        return input == null ? "" : input.trim();
     }
 
     public static boolean isValidName(String name) {
@@ -22,7 +16,6 @@ public class InputValidator {
     }
 
     public static boolean isNotEmpty(String value) {
-
-        return value != null && !value.trim().isEmpty();
+        return value != null && !value.isBlank();
     }
 }
