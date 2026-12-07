@@ -27,4 +27,22 @@ public final class ErrorDialog {
                 "Employee Leave Management System",
                 JOptionPane.INFORMATION_MESSAGE);
     }
+
+    public static boolean showRetryDialog(
+            Component parent, String message) {
+
+        Object[] options = {"Retry", "Close"};
+
+        int result = JOptionPane.showOptionDialog(
+                parent,
+                message,
+                "Operation Failed",
+                JOptionPane.DEFAULT_OPTION,
+                JOptionPane.ERROR_MESSAGE,
+                null,
+                options,
+                options[0]);
+
+        return result == 0;
+    }
 }

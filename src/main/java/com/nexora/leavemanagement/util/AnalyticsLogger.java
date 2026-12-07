@@ -14,4 +14,19 @@ public final class AnalyticsLogger {
                 + " | ANALYTICS | "
                 + message);
     }
+
+    public static void logLeaveApplied(String employeeName) {
+
+        log("Leave applied by: " + employeeName);
+    }
+
+    public static void logLeaveApproved(long leaveId) {
+
+        log("Leave approved. ID: " + leaveId);
+    }
+
+    public static void logLeaveRejected(long leaveId) {
+
+        log("Leave rejected. ID: " + leaveId);
+    }
 }

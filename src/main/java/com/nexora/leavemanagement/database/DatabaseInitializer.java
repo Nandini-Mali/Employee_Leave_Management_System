@@ -75,7 +75,7 @@ public final class DatabaseInitializer {
             throws SQLException {
 
         String username = "Manager";
-        char[] password = "manager@123".toCharArray();
+        char[] password = "Manager@123".toCharArray();
 
         String checkSql =
                 "SELECT COUNT(*) FROM users WHERE username = ?";

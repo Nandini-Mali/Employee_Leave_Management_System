@@ -1,3 +1,4 @@
+
 package com.nexora.leavemanagement.service;
 
 import com.nexora.leavemanagement.model.User;
@@ -24,8 +25,8 @@ public class AuthService {
                     "Username and password are required.");
         }
 
-        User user =
-                repository.findByUsername(username.trim());
+        User user = repository.findByUsername(
+                username.trim());
 
         if (user == null
                 || !PasswordUtil.verify(
@@ -42,9 +43,15 @@ public class AuthService {
             String username, char[] password)
             throws SQLException {
 
-        if (username == null
-                || !username.matches(
-                        "[\\p{L} .'-]{2,100}")) {
+        if (username == null) {
+            throw new IllegalArgumentException(
+                    "Username is required.");
+        }
+
+        String cleanUsername = username.trim();
+
+        if (!cleanUsername.matches(
+                "[\\p{L} .'-]{2,100}")) {
 
             throw new IllegalArgumentException(
                     "Enter a valid employee username.");
@@ -57,8 +64,6 @@ public class AuthService {
             throw new IllegalArgumentException(
                     "Password must contain 8 to 128 characters.");
         }
-
-        String cleanUsername = username.trim();
 
         if (repository.findByUsername(
                 cleanUsername) != null) {

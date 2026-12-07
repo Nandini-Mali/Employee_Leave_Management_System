@@ -12,16 +12,28 @@ public class LoadingHelper {
         dialog = new JDialog(
                 parent,
                 "Please Wait",
-                Dialog.ModalityType.MODELESS
-        );
+                Dialog.ModalityType.MODELESS);
+
+        JPanel panel = new JPanel(new BorderLayout(10, 10));
+
+        panel.setBorder(
+                BorderFactory.createEmptyBorder(
+                        20, 20, 20, 20));
 
         JLabel label = new JLabel(
                 message,
-                SwingConstants.CENTER
-        );
+                SwingConstants.CENTER);
 
-        dialog.add(label);
-        dialog.setSize(250, 100);
+        JProgressBar progressBar = new JProgressBar();
+
+        progressBar.setIndeterminate(true);
+
+        panel.add(label, BorderLayout.NORTH);
+        panel.add(progressBar, BorderLayout.CENTER);
+
+        dialog.setContentPane(panel);
+        dialog.setSize(300, 120);
+        dialog.setResizable(false);
         dialog.setLocationRelativeTo(parent);
     }
 
