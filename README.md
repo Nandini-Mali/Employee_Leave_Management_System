@@ -158,6 +158,24 @@ Use these credentials to open the manager dashboard. Change the default password
 
 On startup, the application initializes the H2 database and opens the login window.
 
+## Download Application
+
+You can download the runnable JAR file from the GitHub Releases page.
+
+**Latest Release:** [Employee Leave Management System v1.0](https://github.com/Nandini-Mali/Employee_Leave_Management_System/releases/tag/v1.0)
+
+### Download and Run
+
+1. Open the GitHub Releases page.
+2. Download `Employee_Leave_Management_System-1.0-SNAPSHOT.jar`.
+3. Make sure Java 17 or later is installed.
+4. Open Command Prompt in the downloaded JAR file's folder.
+5. Run:
+
+```bash
+java -jar Employee_Leave_Management_System-1.0-SNAPSHOT.jar
+```
+
 ## Running Unit Tests
 
 The project uses JUnit 5. To run the tests from the project directory, execute:
