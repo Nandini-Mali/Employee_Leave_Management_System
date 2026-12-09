@@ -13,15 +13,17 @@ public final class InputValidator {
 
         String value = input.trim();
 
-        // Remove script tags and their contents
+        // Remove script blocks and their contents.
         value = value.replaceAll(
                 "(?is)<script\\b[^>]*>.*?</script\\s*>", "");
 
-        // Remove remaining HTML tags
-        value = value.replaceAll("<[^>]*>", "");
+        // Remove remaining HTML tags.
+        value = value.replaceAll(
+                "(?is)<[^>]*>", "");
 
-        // Remove control characters
-        value = value.replaceAll("\\p{Cntrl}", "");
+        // Remove control characters.
+        value = value.replaceAll(
+                "[\\p{Cntrl}&&[^\r\n\t]]", "");
 
         return value.trim();
     }
@@ -43,5 +45,12 @@ public final class InputValidator {
 
         return value != null
                 && sanitize(value).length() <= maxLength;
+    }
+
+    public static boolean isValidReason(String reason) {
+
+        String value = sanitize(reason);
+
+        return !value.isBlank() && value.length() <= 500;
     }
 }

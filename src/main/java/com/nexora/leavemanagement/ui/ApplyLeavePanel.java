@@ -1,4 +1,3 @@
-
 package com.nexora.leavemanagement.ui;
 
 import com.nexora.leavemanagement.model.LeaveRequest;
@@ -10,6 +9,10 @@ import com.nexora.leavemanagement.util.LoadingHelper;
 
 import javax.swing.*;
 import javax.swing.border.Border;
+import javax.swing.text.AbstractDocument;
+import javax.swing.text.AttributeSet;
+import javax.swing.text.BadLocationException;
+import javax.swing.text.DocumentFilter;
 import java.awt.*;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
@@ -17,63 +20,81 @@ import java.util.concurrent.ExecutionException;
 
 public class ApplyLeavePanel extends JPanel {
 
-    private final Color NAVY = new Color(0, 31, 84);
-    private final Color DARK_TEXT = new Color(20, 35, 60);
+    private final LeaveService service = new LeaveService();
+
+    private final Color BLACK = Color.BLACK;
     private final Color WHITE = Color.WHITE;
-    private final Color LIGHT_BG = new Color(245, 248, 252);
-    private final Color BORDER = new Color(205, 215, 230);
+    private final Color GREY = new Color(240, 240, 240);
+    private final Color BORDER = new Color(180, 180, 180);
+    private final Color RED = new Color(190, 0, 0);
+
+    private final Border normalBorder =
+            BorderFactory.createLineBorder(BORDER);
+
+    private final Border errorBorder =
+            BorderFactory.createLineBorder(RED, 2);
 
     private final JTextField nameField = new JTextField(20);
-
     private final JComboBox<LeaveType> typeBox =
-            new JComboBox<>(LeaveType.values());
+            new JComboBox<>();
 
     private final JTextField startField = new JTextField(20);
     private final JTextField endField = new JTextField(20);
 
     private final JTextArea reasonArea = new JTextArea(5, 20);
+    private final JScrollPane reasonScroll =
+            new JScrollPane(reasonArea);
 
-    private final JButton submitButton = new JButton("Apply Leave");
+    private final JButton submitButton =
+            new JButton("Apply Leave");
 
     private final JLabel nameError = new JLabel(" ");
+    private final JLabel typeError = new JLabel(" ");
     private final JLabel startError = new JLabel(" ");
     private final JLabel endError = new JLabel(" ");
     private final JLabel reasonError = new JLabel(" ");
 
-    private final LeaveService service = new LeaveService();
+    private final JLabel characterCount =
+            new JLabel("0 / 500 characters");
 
-    private final Border normalBorder =
-            BorderFactory.createLineBorder(BORDER, 1);
+    private JComponent firstInvalidField;
 
-    private final Border errorBorder =
-            BorderFactory.createLineBorder(Color.RED, 2);
+    private static final int MAX_REASON_LENGTH = 500;
 
     public ApplyLeavePanel(String employeeName) {
 
         setLayout(new BorderLayout());
-        setBackground(LIGHT_BG);
+        setBackground(GREY);
+
+        createForm(employeeName);
+        configureAccessibility();
+
+        submitButton.addActionListener(e -> submitLeave());
+    }
+
+    private void createForm(String employeeName) {
 
         JPanel form = new JPanel(new GridBagLayout());
+
         form.setBackground(WHITE);
 
         form.setBorder(
                 BorderFactory.createCompoundBorder(
                         BorderFactory.createLineBorder(BORDER),
                         BorderFactory.createEmptyBorder(
-                                25, 40, 25, 40)));
+                                25, 35, 25, 35)));
 
         GridBagConstraints c = new GridBagConstraints();
 
-        c.insets = new Insets(9, 10, 9, 10);
+        c.insets = new Insets(7, 10, 7, 10);
         c.fill = GridBagConstraints.HORIZONTAL;
 
-        // Heading
         JLabel heading = new JLabel(
-                "Apply For Leave",
+                "APPLY FOR LEAVE",
                 SwingConstants.CENTER);
 
-        heading.setFont(new Font("Arial", Font.BOLD, 23));
-        heading.setForeground(NAVY);
+        heading.setFont(new Font("Arial", Font.BOLD, 24));
+        heading.setForeground(BLACK);
 
         c.gridx = 0;
         c.gridy = 0;
@@ -82,163 +103,240 @@ public class ApplyLeavePanel extends JPanel {
 
         form.add(heading, c);
 
-        // Space below heading
-        c.gridy = 1;
-        form.add(Box.createVerticalStrut(15), c);
+        // Employee name
 
-        // Employee Name
-        nameField.setText(employeeName);
+        nameField.setText(
+                InputValidator.sanitize(employeeName));
+
         nameField.setEditable(false);
+        nameField.setBackground(GREY);
 
-        // Text Field Styling
         styleField(nameField);
+
+        // Leave type
+
+        typeBox.addItem(null);
+
+        for (LeaveType type : LeaveType.values()) {
+            typeBox.addItem(type);
+        }
+
+        typeBox.setSelectedIndex(0);
+        typeBox.setFont(new Font("Arial", Font.PLAIN, 14));
+        typeBox.setBackground(WHITE);
+        typeBox.setPreferredSize(new Dimension(300, 38));
+        typeBox.setBorder(normalBorder);
+
+        typeBox.setRenderer(new DefaultListCellRenderer() {
+
+            @Override
+            public Component getListCellRendererComponent(
+                    JList<?> list,
+                    Object value,
+                    int index,
+                    boolean selected,
+                    boolean focused) {
+
+                super.getListCellRendererComponent(
+                        list, value, index, selected, focused);
+
+                if (value == null) {
+                    setText("Select Leave Type");
+                } else {
+                    setText(value.toString().replace("_", " "));
+                }
+
+                return this;
+            }
+        });
+
+        // Date fields
+
         styleField(startField);
         styleField(endField);
 
-        // ComboBox Styling
-        typeBox.setPreferredSize(new Dimension(300, 38));
-        typeBox.setFont(new Font("Arial", Font.PLAIN, 14));
-        typeBox.setForeground(DARK_TEXT);
-        typeBox.setBackground(WHITE);
-        typeBox.setBorder(normalBorder);
+        startField.setToolTipText(
+                "Enter start date in YYYY-MM-DD format");
 
-        // Reason Styling
+        endField.setToolTipText(
+                "Enter end date in YYYY-MM-DD format");
+
+        // Reason
+
+        reasonArea.setFont(new Font("Arial", Font.PLAIN, 14));
         reasonArea.setLineWrap(true);
         reasonArea.setWrapStyleWord(true);
-        reasonArea.setFont(new Font("Arial", Font.PLAIN, 14));
-        reasonArea.setForeground(DARK_TEXT);
         reasonArea.setBackground(WHITE);
 
         reasonArea.setBorder(
                 BorderFactory.createEmptyBorder(8, 8, 8, 8));
 
-        JScrollPane reasonScroll = new JScrollPane(reasonArea);
-
         reasonScroll.setPreferredSize(
-                new Dimension(300, 100));
+                new Dimension(300, 110));
 
         reasonScroll.setBorder(normalBorder);
-        reasonScroll.getViewport().setBackground(WHITE);
 
-        // Form Rows
+        ((AbstractDocument) reasonArea.getDocument())
+                .setDocumentFilter(new DocumentFilter() {
+
+            @Override
+            public void insertString(
+                    FilterBypass fb,
+                    int offset,
+                    String text,
+                    AttributeSet attributes)
+                    throws BadLocationException {
+
+                if (text == null) {
+                    return;
+                }
+
+                if (fb.getDocument().getLength()
+                        + text.length() <= MAX_REASON_LENGTH) {
+
+                    super.insertString(
+                            fb, offset, text, attributes);
+                }
+            }
+
+            @Override
+            public void replace(
+                    FilterBypass fb,
+                    int offset,
+                    int length,
+                    String text,
+                    AttributeSet attributes)
+                    throws BadLocationException {
+
+                if (text == null) {
+                    text = "";
+                }
+
+                int newLength =
+                        fb.getDocument().getLength()
+                                - length + text.length();
+
+                if (newLength <= MAX_REASON_LENGTH) {
+
+                    super.replace(
+                            fb, offset, length, text, attributes);
+                }
+            }
+        });
+
+        reasonArea.getDocument().addDocumentListener(
+                new javax.swing.event.DocumentListener() {
+
+            private void updateCount() {
+
+                characterCount.setText(
+                        reasonArea.getText().length()
+                                + " / 500 characters");
+            }
+
+            @Override
+            public void insertUpdate(
+                    javax.swing.event.DocumentEvent e) {
+                updateCount();
+            }
+
+            @Override
+            public void removeUpdate(
+                    javax.swing.event.DocumentEvent e) {
+                updateCount();
+            }
+
+            @Override
+            public void changedUpdate(
+                    javax.swing.event.DocumentEvent e) {
+                updateCount();
+            }
+        });
+
+        // Form rows
+
         c.gridwidth = 1;
 
-        addRow(form, c, 2, "Employee Name:", nameField);
-        addRow(form, c, 3, "Leave Type:", typeBox);
-        addRow(form, c, 4, "Start Date (YYYY-MM-DD):", startField);
-        addRow(form, c, 5, "End Date (YYYY-MM-DD):", endField);
-        addRow(form, c, 6, "Reason:", reasonScroll);
+        addRow(form, c, 1, "Employee Name:", nameField, 'N');
+        addRow(form, c, 2, "Leave Type:", typeBox, 'T');
+        addRow(form, c, 3, "Start Date:", startField, 'S');
+        addRow(form, c, 4, "End Date:", endField, 'E');
+        addRow(form, c, 5, "Reason:", reasonScroll, 'R');
 
-        // Error Labels
-        addErrorRow(form, c, 7, nameError);
+        addErrorRow(form, c, 6, nameError);
+        addErrorRow(form, c, 7, typeError);
         addErrorRow(form, c, 8, startError);
         addErrorRow(form, c, 9, endError);
         addErrorRow(form, c, 10, reasonError);
 
-        // Submit Button
-        submitButton.setMnemonic('A');
-        submitButton.setToolTipText(
-                "Submit your leave request");
-
-        submitButton.setPreferredSize(
-                new Dimension(160, 42));
-
-        submitButton.setFont(
-                new Font("Arial", Font.BOLD, 15));
-
-        submitButton.setBackground(NAVY);
-        submitButton.setForeground(WHITE);
-
-        submitButton.setOpaque(true);
-        submitButton.setContentAreaFilled(true);
-        submitButton.setBorderPainted(false);
-        submitButton.setFocusPainted(false);
-
-        submitButton.setCursor(
-                Cursor.getPredefinedCursor(
-                        Cursor.HAND_CURSOR));
+        characterCount.setForeground(Color.DARK_GRAY);
 
         c.gridx = 1;
         c.gridy = 11;
-        c.weightx = 1;
-        c.insets = new Insets(18, 10, 5, 10);
+
+        form.add(characterCount, c);
+
+        submitButton.setFont(
+               new Font("Arial", Font.BOLD, 14));
+
+        submitButton.setMnemonic('A');
+        submitButton.setBackground(BLACK);
+        submitButton.setForeground(Color.DARK_GRAY);
+        submitButton.setPreferredSize(
+                new Dimension(170, 42));
+
+        submitButton.setToolTipText(
+                "Submit your leave application");
+
+        c.gridx = 1;
+        c.gridy = 12;
 
         form.add(submitButton, c);
 
-        // Center Form
-        JPanel centerPanel = new JPanel(
-                new GridBagLayout());
+        JPanel center = new JPanel(new GridBagLayout());
+        center.setBackground(GREY);
+        center.add(form);
 
-        centerPanel.setBackground(LIGHT_BG);
+        JScrollPane pageScroll = new JScrollPane(center);
 
-        centerPanel.setBorder(
-                BorderFactory.createEmptyBorder(
-                        20, 20, 20, 20));
+        pageScroll.setBorder(null);
 
-        centerPanel.add(form);
+        pageScroll.setHorizontalScrollBarPolicy(
+                JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
 
-        add(centerPanel, BorderLayout.CENTER);
+        pageScroll.getVerticalScrollBar()
+                .setUnitIncrement(15);
 
-        // Submit Event
-        submitButton.addActionListener(
-                e -> submitLeave());
-
-        // Accessibility
-        nameField.getAccessibleContext()
-                .setAccessibleName("Employee name");
-
-        typeBox.getAccessibleContext()
-                .setAccessibleName("Leave type");
-
-        startField.getAccessibleContext()
-                .setAccessibleName("Leave start date");
-
-        endField.getAccessibleContext()
-                .setAccessibleName("Leave end date");
-
-        reasonArea.getAccessibleContext()
-                .setAccessibleName("Leave reason");
+        add(pageScroll, BorderLayout.CENTER);
     }
 
     private void styleField(JTextField field) {
 
-        field.setPreferredSize(
-                new Dimension(300, 38));
-
-        field.setFont(
-                new Font("Arial", Font.PLAIN, 14));
-
-        field.setForeground(DARK_TEXT);
+        field.setPreferredSize(new Dimension(300, 38));
+        field.setFont(new Font("Arial", Font.PLAIN, 14));
         field.setBackground(WHITE);
-
-        field.setBorder(
-                BorderFactory.createCompoundBorder(
-                        normalBorder,
-                        BorderFactory.createEmptyBorder(
-                                4, 8, 4, 8)));
+        field.setBorder(normalBorder);
     }
 
     private void addRow(
             JPanel panel,
             GridBagConstraints c,
             int row,
-            String label,
-            Component component) {
+            String text,
+            Component component,
+            char mnemonic) {
 
-        c.gridy = row;
+        JLabel label = new JLabel(text);
+
+        label.setFont(new Font("Arial", Font.BOLD, 14));
+        label.setDisplayedMnemonic(mnemonic);
+        label.setLabelFor(component);
+
         c.gridx = 0;
+        c.gridy = row;
         c.weightx = 0;
 
-        JLabel fieldLabel = new JLabel(label);
-
-        fieldLabel.setFont(
-                new Font("Arial", Font.BOLD, 15));
-
-        fieldLabel.setForeground(DARK_TEXT);
-
-        fieldLabel.setLabelFor(component);
-
-        panel.add(fieldLabel, c);
+        panel.add(label, c);
 
         c.gridx = 1;
         c.weightx = 1;
@@ -250,37 +348,102 @@ public class ApplyLeavePanel extends JPanel {
             JPanel panel,
             GridBagConstraints c,
             int row,
-            JLabel errorLabel) {
+            JLabel label) {
 
-        errorLabel.setForeground(Color.RED);
-
-        errorLabel.setFont(
-                new Font("Arial", Font.PLAIN, 12));
+        label.setForeground(RED);
+        label.setFont(new Font("Arial", Font.PLAIN, 12));
 
         c.gridx = 1;
         c.gridy = row;
 
-        panel.add(errorLabel, c);
+        panel.add(label, c);
     }
 
-    private void submitLeave() {
+    private void configureAccessibility() {
+
+        nameField.getAccessibleContext()
+                .setAccessibleName("Employee name");
+
+        typeBox.getAccessibleContext()
+                .setAccessibleName("Leave type selection");
+
+        startField.getAccessibleContext()
+                .setAccessibleName("Leave start date");
+
+        endField.getAccessibleContext()
+                .setAccessibleName("Leave end date");
+
+        reasonArea.getAccessibleContext()
+                .setAccessibleName("Leave reason");
+
+        submitButton.getAccessibleContext()
+                .setAccessibleName("Apply leave button");
+
+        reasonArea.setToolTipText(
+                "Enter your reason, maximum 500 characters");
+
+        typeBox.setToolTipText(
+                "Select your leave category");
+    }
+
+    private void showFieldError(
+            JComponent field,
+            JLabel errorLabel,
+            String message) {
+
+        field.setBorder(errorBorder);
+        errorLabel.setText(message);
+
+        if (firstInvalidField == null) {
+            firstInvalidField = field;
+        }
+    }
+
+    private void clearErrors() {
+
+        nameField.setBorder(normalBorder);
+        typeBox.setBorder(normalBorder);
+        startField.setBorder(normalBorder);
+        endField.setBorder(normalBorder);
+        reasonScroll.setBorder(normalBorder);
+
+        nameError.setText(" ");
+        typeError.setText(" ");
+        startError.setText(" ");
+        endError.setText(" ");
+        reasonError.setText(" ");
+
+        firstInvalidField = null;
+    }
+
+    private boolean validateForm() {
 
         clearErrors();
 
-        String name = InputValidator.sanitize(
-                nameField.getText());
-
-        String reason = InputValidator.sanitize(
-                reasonArea.getText());
-
         boolean valid = true;
+
+        String name =
+                InputValidator.sanitize(nameField.getText());
+
+        String reason =
+                InputValidator.sanitize(reasonArea.getText());
 
         if (!InputValidator.isValidName(name)) {
 
             showFieldError(
                     nameField,
                     nameError,
-                    "Invalid employee name.");
+                    "Enter a valid employee name.");
+
+            valid = false;
+        }
+
+        if (typeBox.getSelectedItem() == null) {
+
+            showFieldError(
+                    typeBox,
+                    typeError,
+                    "Please select leave type.");
 
             valid = false;
         }
@@ -329,7 +492,8 @@ public class ApplyLeavePanel extends JPanel {
             valid = false;
         }
 
-        if (startDate != null && endDate != null
+        if (startDate != null
+                && endDate != null
                 && endDate.isBefore(startDate)) {
 
             showFieldError(
@@ -343,32 +507,43 @@ public class ApplyLeavePanel extends JPanel {
         if (reason.isBlank()) {
 
             showFieldError(
-                    reasonArea,
+                    reasonScroll,
                     reasonError,
-                    "Reason is required.");
-
-            valid = false;
-
-        } else if (reason.length() > 500) {
-
-            showFieldError(
-                    reasonArea,
-                    reasonError,
-                    "Maximum 500 characters allowed.");
+                    "Leave reason is required.");
 
             valid = false;
         }
 
-        if (!valid) {
+        if (!valid && firstInvalidField != null) {
+            firstInvalidField.requestFocusInWindow();
+        }
+
+        return valid;
+    }
+
+    private void submitLeave() {
+
+        if (!validateForm()) {
             return;
         }
 
+        String name =
+                InputValidator.sanitize(nameField.getText());
+
+        String reason =
+                InputValidator.sanitize(reasonArea.getText());
+
+        LeaveType type =
+                (LeaveType) typeBox.getSelectedItem();
+
+        LocalDate startDate =
+                LocalDate.parse(startField.getText().trim());
+
+        LocalDate endDate =
+                LocalDate.parse(endField.getText().trim());
+
         LeaveRequest leave = new LeaveRequest(
-                name,
-                (LeaveType) typeBox.getSelectedItem(),
-                startDate,
-                endDate,
-                reason);
+                name, type, startDate, endDate, reason);
 
         submitButton.setEnabled(false);
 
@@ -380,7 +555,8 @@ public class ApplyLeavePanel extends JPanel {
                         window,
                         "Submitting leave request...");
 
-        new SwingWorker<Boolean, Void>() {
+        SwingWorker<Boolean, Void> worker =
+                new SwingWorker<Boolean, Void>() {
 
             @Override
             protected Boolean doInBackground()
@@ -401,66 +577,55 @@ public class ApplyLeavePanel extends JPanel {
 
                         ErrorDialog.showMessage(
                                 ApplyLeavePanel.this,
-                                "Leave applied successfully.");
+                                "Leave application submitted successfully.");
 
-                        startField.setText("");
-                        endField.setText("");
-                        reasonArea.setText("");
+                        clearForm();
 
                     } else {
 
                         ErrorDialog.showError(
                                 ApplyLeavePanel.this,
-                                "Leave request was not submitted.");
+                                "Leave request could not be submitted.");
                     }
 
                 } catch (InterruptedException e) {
 
                     Thread.currentThread().interrupt();
 
+                    ErrorDialog.showError(
+                            ApplyLeavePanel.this,
+                            "Operation interrupted.");
+
                 } catch (ExecutionException e) {
 
                     Throwable cause = e.getCause();
 
-                    ErrorDialog.showError(
-                            ApplyLeavePanel.this,
+                    String message =
                             cause instanceof IllegalArgumentException
                                     ? cause.getMessage()
-                                    : "Unable to submit leave request.");
+                                    : "Unable to submit leave request. Please try again.";
+
+                    ErrorDialog.showRetryDialog(
+                            ApplyLeavePanel.this,
+                            message,
+                            () -> submitLeave());
                 }
             }
-
-        }.execute();
+        };
 
         loading.show();
+        worker.execute();
     }
 
-    private void showFieldError(
-            JComponent field,
-            JLabel errorLabel,
-            String message) {
+    private void clearForm() {
 
-        field.setBorder(errorBorder);
-        errorLabel.setText(message);
+        typeBox.setSelectedIndex(0);
+        startField.setText("");
+        endField.setText("");
+        reasonArea.setText("");
 
-        if (field.isEnabled()) {
-            field.requestFocusInWindow();
-        }
-    }
+        clearErrors();
 
-    private void clearErrors() {
-
-        nameField.setBorder(normalBorder);
-        startField.setBorder(normalBorder);
-        endField.setBorder(normalBorder);
-
-        reasonArea.setBorder(
-                BorderFactory.createEmptyBorder(
-                        8, 8, 8, 8));
-
-        nameError.setText(" ");
-        startError.setText(" ");
-        endError.setText(" ");
-        reasonError.setText(" ");
+        startField.requestFocusInWindow();
     }
 }

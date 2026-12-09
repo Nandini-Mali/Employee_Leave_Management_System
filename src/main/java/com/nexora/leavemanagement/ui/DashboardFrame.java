@@ -1,94 +1,103 @@
-
 package com.nexora.leavemanagement.ui;
 
 import com.nexora.leavemanagement.model.User;
 
 import javax.swing.*;
-import javax.swing.plaf.FontUIResource;
 import java.awt.*;
 
 public class DashboardFrame extends JFrame {
 
-    private final Color NAVY = new Color(0, 31, 84);
+    private final Color BLACK = Color.BLACK;
     private final Color WHITE = Color.WHITE;
-    private final Color LIGHT_BG = new Color(245, 248, 252);
+    private final Color LIGHT_GREY = new Color(240, 240, 240);
 
     public DashboardFrame(User user) {
 
-        setTitle("Employee Leave Management Dashboard");
-        setSize(1050, 700);
+        setTitle("Employee Leave Management System");
+
+        setSize(1100, 720);
 
         setMinimumSize(new Dimension(800, 550));
 
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+
         setLocationRelativeTo(null);
 
-        // Main Panel
-        JPanel mainPanel = new JPanel(new BorderLayout());
-        mainPanel.setBackground(LIGHT_BG);
+        createDashboard(user);
+    }
 
-        // Header Panel
-        JPanel header = new JPanel(new BorderLayout());
+    private void createDashboard(User user) {
 
-        header.setBackground(NAVY);
+        JPanel mainPanel =
+                new JPanel(new BorderLayout());
+
+        mainPanel.setBackground(LIGHT_GREY);
+
+        // Header
+
+        JPanel header =
+                new JPanel(new BorderLayout());
+
+        header.setBackground(BLACK);
 
         header.setBorder(
-                BorderFactory.createEmptyBorder(18, 25, 18, 25));
+                BorderFactory.createEmptyBorder(
+                        18, 25, 18, 25));
 
-        // Welcome Label
         JLabel welcomeLabel = new JLabel(
                 "Welcome, " + user.getUsername()
-                        + "   |   Role: " + user.getRole());
+                        + "  |  Role: " + user.getRole());
 
         welcomeLabel.setFont(
                 new Font("Arial", Font.BOLD, 18));
 
         welcomeLabel.setForeground(WHITE);
 
-        // Logout Button
-        JButton logoutButton = new JButton("Logout");
+        JButton logoutButton =
+                new JButton("Logout");
 
         logoutButton.setMnemonic('L');
 
-        logoutButton.setPreferredSize(
-                new Dimension(110, 38));
+        logoutButton.setBackground(WHITE);
+        logoutButton.setForeground(BLACK);
 
         logoutButton.setFont(
                 new Font("Arial", Font.BOLD, 14));
 
-        logoutButton.setBackground(WHITE);
-        logoutButton.setForeground(NAVY);
+        logoutButton.setPreferredSize(
+                new Dimension(110, 38));
 
-        logoutButton.setFocusPainted(false);
-        logoutButton.setCursor(
-                new Cursor(Cursor.HAND_CURSOR));
+        logoutButton.setToolTipText(
+                "Logout from your account");
+
+        logoutButton.getAccessibleContext()
+                .setAccessibleName("Logout button");
 
         header.add(welcomeLabel, BorderLayout.WEST);
+
         header.add(logoutButton, BorderLayout.EAST);
 
         // Tabs
-        JTabbedPane tabs = new JTabbedPane();
 
-        tabs.getAccessibleContext().setAccessibleName(
-                "Leave management dashboard");
+        JTabbedPane tabs = new JTabbedPane();
 
         tabs.setFont(
                 new Font("Arial", Font.BOLD, 15));
 
         tabs.setBackground(WHITE);
-        tabs.setForeground(NAVY);
+        tabs.setForeground(BLACK);
 
-        // Manager Dashboard
+        tabs.getAccessibleContext()
+                .setAccessibleName(
+                        "Leave management dashboard");
+
         if ("MANAGER".equalsIgnoreCase(user.getRole())) {
 
             tabs.addTab(
                     "Manage Leave Requests",
                     new ManagerPanel());
 
-        }
-
-        // Employee Dashboard
-        else if ("EMPLOYEE".equalsIgnoreCase(user.getRole())) {
+        } else if ("EMPLOYEE".equalsIgnoreCase(user.getRole())) {
 
             tabs.addTab(
                     "Apply Leave",
@@ -98,15 +107,14 @@ public class DashboardFrame extends JFrame {
                     "My Leaves",
                     new MyLeavesPanel(user.getUsername()));
 
-        }
-
-        else {
+        } else {
 
             throw new IllegalArgumentException(
                     "Invalid user role.");
         }
 
-        // Logout Action
+        // Logout action
+
         logoutButton.addActionListener(e -> {
 
             int choice = JOptionPane.showConfirmDialog(
@@ -118,12 +126,13 @@ public class DashboardFrame extends JFrame {
             if (choice == JOptionPane.YES_OPTION) {
 
                 new LoginFrame().setVisible(true);
+
                 dispose();
             }
         });
 
-        // Add Components
         mainPanel.add(header, BorderLayout.NORTH);
+
         mainPanel.add(tabs, BorderLayout.CENTER);
 
         add(mainPanel);

@@ -14,35 +14,64 @@ public class LoadingHelper {
                 "Please Wait",
                 Dialog.ModalityType.MODELESS);
 
-        JPanel panel = new JPanel(new BorderLayout(10, 10));
+        JPanel panel = new JPanel(new BorderLayout(12, 12));
+
+        panel.setBackground(Color.WHITE);
 
         panel.setBorder(
-                BorderFactory.createEmptyBorder(
-                        20, 20, 20, 20));
+                BorderFactory.createCompoundBorder(
+                        BorderFactory.createLineBorder(
+                                Color.GRAY),
+                        BorderFactory.createEmptyBorder(
+                                20, 25, 20, 25)));
 
         JLabel label = new JLabel(
                 message,
                 SwingConstants.CENTER);
 
+        label.setFont(
+                new Font("Arial", Font.BOLD, 14));
+
+        label.setForeground(Color.BLACK);
+
         JProgressBar progressBar = new JProgressBar();
 
         progressBar.setIndeterminate(true);
+
+        progressBar.getAccessibleContext()
+                .setAccessibleName("Loading progress");
+
+        label.getAccessibleContext()
+                .setAccessibleName(message);
 
         panel.add(label, BorderLayout.NORTH);
         panel.add(progressBar, BorderLayout.CENTER);
 
         dialog.setContentPane(panel);
-        dialog.setSize(300, 120);
+
+        dialog.setSize(330, 130);
         dialog.setResizable(false);
+
+        dialog.setDefaultCloseOperation(
+                JDialog.DO_NOTHING_ON_CLOSE);
+
         dialog.setLocationRelativeTo(parent);
     }
 
     public void show() {
+
+        if (!dialog.isDisplayable()) {
+            dialog.setLocationRelativeTo(dialog.getOwner());
+        }
+
         dialog.setVisible(true);
     }
 
     public void hide() {
-        dialog.setVisible(false);
-        dialog.dispose();
+
+        if (dialog.isDisplayable()) {
+            dialog.setVisible(false);
+            dialog.dispose();
+        }
     }
 }

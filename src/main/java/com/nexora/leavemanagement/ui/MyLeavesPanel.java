@@ -1,4 +1,3 @@
-
 package com.nexora.leavemanagement.ui;
 
 import com.nexora.leavemanagement.model.LeaveRequest;
@@ -8,7 +7,6 @@ import com.nexora.leavemanagement.util.LoadingHelper;
 
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
-import javax.swing.table.JTableHeader;
 import java.awt.*;
 import java.util.List;
 import java.util.concurrent.ExecutionException;
@@ -17,11 +15,7 @@ public class MyLeavesPanel extends JPanel {
 
     private final LeaveService service = new LeaveService();
 
-    private final Color NAVY = new Color(0, 31, 84);
-    private final Color DARK_TEXT = new Color(20, 35, 60);
-    private final Color LIGHT_BG = new Color(245, 248, 252);
-    private final Color WHITE = Color.WHITE;
-    private final Color BORDER = new Color(205, 215, 230);
+    private final String employeeName;
 
     private final DefaultTableModel model =
             new DefaultTableModel(
@@ -34,13 +28,11 @@ public class MyLeavesPanel extends JPanel {
                             "Status"
                     }, 0) {
 
-                @Override
-                public boolean isCellEditable(
-                        int row, int column) {
-
-                    return false;
-                }
-            };
+        @Override
+        public boolean isCellEditable(int row, int column) {
+            return false;
+        }
+    };
 
     private final JTable table = new JTable(model);
 
@@ -49,127 +41,92 @@ public class MyLeavesPanel extends JPanel {
 
     private final JLabel emptyLabel =
             new JLabel(
-                    "No leave requests found.",
+                    "<html><center>No data found.<br>"
+                            + "You have not submitted any leave requests yet."
+                            + "</center></html>",
                     SwingConstants.CENTER);
 
-    private final String employeeName;
+    private final JPanel tableContainer =
+            new JPanel(new CardLayout());
 
     public MyLeavesPanel(String employeeName) {
 
         this.employeeName = employeeName;
 
-        setLayout(new BorderLayout(15, 15));
-        setBackground(LIGHT_BG);
+        setLayout(new BorderLayout(10, 10));
+        setBackground(Color.WHITE);
 
         setBorder(
                 BorderFactory.createEmptyBorder(
-                        20, 25, 20, 25));
+                        20, 20, 20, 20));
 
-        // Top Panel
+        createUI();
+
+        refreshButton.addActionListener(e -> loadLeaves());
+
+        loadLeaves();
+    }
+
+    private void createUI() {
+
         JPanel top = new JPanel(
                 new FlowLayout(FlowLayout.RIGHT));
 
-        top.setBackground(LIGHT_BG);
+        top.setBackground(Color.WHITE);
 
-        // Refresh Button Styling
         refreshButton.setMnemonic('R');
-
-        refreshButton.setFont(
-                new Font("Arial", Font.BOLD, 14));
-
-        refreshButton.setPreferredSize(
-                new Dimension(110, 35));
-
-        refreshButton.setBackground(NAVY);
-        refreshButton.setForeground(WHITE);
-
-        refreshButton.setOpaque(true);
-        refreshButton.setContentAreaFilled(true);
-        refreshButton.setBorderPainted(false);
-        refreshButton.setFocusPainted(false);
-
-        refreshButton.setCursor(
-                Cursor.getPredefinedCursor(
-                        Cursor.HAND_CURSOR));
+        refreshButton.setBackground(Color.BLACK);
+        refreshButton.setForeground(Color.DARK_GRAY);
+        refreshButton.setToolTipText(
+                "Refresh your leave requests");
 
         top.add(refreshButton);
 
-        // Table Design
-        table.setRowHeight(32);
-
-        table.setFont(
-                new Font("Arial", Font.PLAIN, 13));
-
+        table.setRowHeight(35);
         table.setFillsViewportHeight(true);
         table.setAutoCreateRowSorter(true);
 
-        table.setBackground(WHITE);
-        table.setForeground(DARK_TEXT);
+        table.setBackground(Color.WHITE);
+        table.setForeground(Color.BLACK);
+        table.setSelectionBackground(Color.LIGHT_GRAY);
+        table.setSelectionForeground(Color.BLACK);
 
-        table.setGridColor(
-                new Color(225, 230, 238));
-
-        table.setShowGrid(true);
-
-        table.setSelectionBackground(
-                new Color(220, 232, 248));
-
-        table.setSelectionForeground(DARK_TEXT);
-
-        table.setIntercellSpacing(
-                new Dimension(8, 4));
-
-        // Table Header
-        JTableHeader header = table.getTableHeader();
-
-        header.setPreferredSize(
-                new Dimension(0, 40));
-
-        header.setFont(
+        table.getTableHeader().setFont(
                 new Font("Arial", Font.BOLD, 14));
 
-        header.setForeground(DARK_TEXT);
-        header.setBackground(WHITE);
-        header.setReorderingAllowed(false);
+        table.getTableHeader().setReorderingAllowed(false);
 
-        // Scroll Pane
-        JScrollPane scrollPane =
-                new JScrollPane(table);
+        table.getAccessibleContext()
+                .setAccessibleName("My leave requests table");
+
+        JScrollPane scrollPane = new JScrollPane(table);
 
         scrollPane.setBorder(
-                BorderFactory.createLineBorder(BORDER));
+                BorderFactory.createLineBorder(
+                        new Color(180, 180, 180)));
 
-        scrollPane.getViewport().setBackground(WHITE);
-
-        // Empty Message
         emptyLabel.setFont(
-                new Font("Arial", Font.PLAIN, 16));
+                new Font("Arial", Font.BOLD, 17));
 
-        emptyLabel.setForeground(DARK_TEXT);
+        emptyLabel.setForeground(Color.DARK_GRAY);
+        emptyLabel.setBackground(Color.WHITE);
+        emptyLabel.setOpaque(true);
 
-        emptyLabel.setBorder(
-                BorderFactory.createEmptyBorder(
-                        10, 10, 10, 10));
+        emptyLabel.getAccessibleContext()
+                .setAccessibleName("No leave requests found");
 
-        // Add Components
+        tableContainer.setBackground(Color.WHITE);
+
+        tableContainer.add(scrollPane, "TABLE");
+        tableContainer.add(emptyLabel, "EMPTY");
+
         add(top, BorderLayout.NORTH);
-        add(scrollPane, BorderLayout.CENTER);
-        add(emptyLabel, BorderLayout.SOUTH);
-
-        // Refresh Event
-        refreshButton.addActionListener(
-                e -> loadLeaves());
-
-        // Initial Loading
-        loadLeaves();
+        add(tableContainer, BorderLayout.CENTER);
     }
 
     private void loadLeaves() {
 
         refreshButton.setEnabled(false);
-
-        emptyLabel.setText(
-                "Loading leave requests...");
 
         Window window =
                 SwingUtilities.getWindowAncestor(this);
@@ -179,7 +136,8 @@ public class MyLeavesPanel extends JPanel {
                         window,
                         "Loading your leave requests...");
 
-        new SwingWorker<List<LeaveRequest>, Void>() {
+        SwingWorker<List<LeaveRequest>, Void> worker =
+                new SwingWorker<List<LeaveRequest>, Void>() {
 
             @Override
             protected List<LeaveRequest> doInBackground()
@@ -192,7 +150,6 @@ public class MyLeavesPanel extends JPanel {
             protected void done() {
 
                 loading.hide();
-
                 refreshButton.setEnabled(true);
 
                 try {
@@ -213,33 +170,34 @@ public class MyLeavesPanel extends JPanel {
                         });
                     }
 
-                    emptyLabel.setVisible(leaves.isEmpty());
+                    CardLayout layout =
+                            (CardLayout) tableContainer.getLayout();
 
                     if (leaves.isEmpty()) {
-
-                        emptyLabel.setText(
-                                "No leave requests found.");
+                        layout.show(tableContainer, "EMPTY");
+                    } else {
+                        layout.show(tableContainer, "TABLE");
                     }
 
                 } catch (InterruptedException e) {
 
                     Thread.currentThread().interrupt();
 
-                } catch (ExecutionException e) {
-
-                    emptyLabel.setVisible(true);
-
-                    emptyLabel.setText(
-                            "Unable to load leave requests.");
-
                     ErrorDialog.showError(
                             MyLeavesPanel.this,
-                            "Unable to load leave requests. Please retry.");
+                            "Loading operation interrupted.");
+
+                } catch (ExecutionException e) {
+
+                    ErrorDialog.showRetryDialog(
+                            MyLeavesPanel.this,
+                            "Unable to load leave requests.",
+                            () -> loadLeaves());
                 }
             }
-
-        }.execute();
+        };
 
         loading.show();
+        worker.execute();
     }
 }

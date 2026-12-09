@@ -6,10 +6,13 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.Arrays;
+import java.util.logging.Logger;
 
 import com.nexora.leavemanagement.util.PasswordUtil;
 
 public final class DatabaseInitializer {
+	private static final Logger LOGGER =
+	        Logger.getLogger(DatabaseInitializer.class.getName());
 
     private DatabaseInitializer() {
     }
@@ -62,8 +65,7 @@ public final class DatabaseInitializer {
 
             createDefaultManager();
 
-            System.out.println(
-                    "Database initialized successfully!");
+            LOGGER.info("Database initialized successfully.");
 
         } catch (SQLException e) {
             throw new IllegalStateException(

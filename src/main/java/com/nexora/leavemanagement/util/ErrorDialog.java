@@ -45,4 +45,16 @@ public final class ErrorDialog {
 
         return result == 0;
     }
+
+    public static void showRetryDialog(
+            Component parent,
+            String message,
+            Runnable retryAction) {
+
+        if (showRetryDialog(parent, message)
+                && retryAction != null) {
+
+            SwingUtilities.invokeLater(retryAction);
+        }
+    }
 }

@@ -3,8 +3,8 @@ package com.nexora.leavemanagement.ui;
 import com.nexora.leavemanagement.model.User;
 import com.nexora.leavemanagement.service.AuthService;
 import com.nexora.leavemanagement.util.ErrorDialog;
-import com.nexora.leavemanagement.util.LoadingHelper;
 import com.nexora.leavemanagement.util.InputValidator;
+import com.nexora.leavemanagement.util.LoadingHelper;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
@@ -14,132 +14,175 @@ import java.util.concurrent.ExecutionException;
 
 public class LoginFrame extends JFrame {
 
-    private final JTextField usernameField = new JTextField(15);
-    private final JPasswordField passwordField = new JPasswordField(15);
+    private final JTextField usernameField =
+            new JTextField(18);
 
-    private final JButton loginButton = new JButton("Login");
-    private final JButton registerButton = new JButton("Register");
+    private final JPasswordField passwordField =
+            new JPasswordField(18);
 
-    private final AuthService authService = new AuthService();
+    private final JButton loginButton =
+            new JButton("Login");
 
-    private final Color NAVY = new Color(23, 37, 84);
-    private final Color BLUE = new Color(37, 99, 235);
+    private final JButton registerButton =
+            new JButton("Register");
+
+    private final AuthService authService =
+            new AuthService();
 
     public LoginFrame() {
 
         setTitle("Employee Leave Management System");
-        setSize(520, 390);
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setLocationRelativeTo(null);
+
+        setSize(550, 410);
+
         setMinimumSize(new Dimension(480, 360));
 
-        JPanel mainPanel = new JPanel(new BorderLayout(15, 25));
-        mainPanel.setBackground(new Color(245, 247, 251));
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+
+        setLocationRelativeTo(null);
+
+        createUI();
+    }
+
+    private void createUI() {
+
+        JPanel mainPanel =
+                new JPanel(new BorderLayout(15, 25));
+
+        mainPanel.setBackground(Color.WHITE);
+
         mainPanel.setBorder(
                 new EmptyBorder(35, 35, 30, 35));
 
-        // TITLE
         JLabel title = new JLabel(
                 "EMPLOYEE LEAVE MANAGEMENT SYSTEM",
                 SwingConstants.CENTER);
 
-        title.setFont(new Font("Arial", Font.BOLD, 19));
-        title.setForeground(NAVY);
+        title.setFont(
+                new Font("Arial", Font.BOLD, 20));
 
-        // FORM PANEL
+        title.setForeground(Color.BLACK);
+
         JPanel form = new JPanel(new GridBagLayout());
-        form.setBackground(new Color(245, 247, 251));
 
-        GridBagConstraints gbc = new GridBagConstraints();
+        form.setBackground(Color.WHITE);
+
+        GridBagConstraints gbc =
+                new GridBagConstraints();
 
         gbc.insets = new Insets(12, 8, 12, 8);
         gbc.anchor = GridBagConstraints.WEST;
-        gbc.fill = GridBagConstraints.NONE;
+        gbc.fill = GridBagConstraints.HORIZONTAL;
 
-        JLabel usernameLabel = new JLabel("Username:");
-        JLabel passwordLabel = new JLabel("Password:");
+        JLabel usernameLabel =
+                new JLabel("Username:");
 
-        usernameLabel.setFont(
-                new Font("Arial", Font.BOLD, 15));
-
-        passwordLabel.setFont(
-                new Font("Arial", Font.BOLD, 15));
-
-        usernameLabel.setForeground(NAVY);
-        passwordLabel.setForeground(NAVY);
+        JLabel passwordLabel =
+                new JLabel("Password:");
 
         usernameLabel.setLabelFor(usernameField);
         passwordLabel.setLabelFor(passwordField);
+        
+        usernameLabel.setFont(
+                new Font("Arial", Font.BOLD, 14));
 
-        usernameField.setToolTipText("Enter your username");
-        passwordField.setToolTipText("Enter your password");
+        passwordLabel.setFont(
+                new Font("Arial", Font.BOLD, 14));
 
-        // TEXT FIELD DESIGN
-        Dimension fieldSize = new Dimension(180, 30);
+        usernameField.setPreferredSize(
+                new Dimension(280, 45));
 
-        usernameField.setPreferredSize(fieldSize);
-        passwordField.setPreferredSize(fieldSize);
+        passwordField.setPreferredSize(
+                new Dimension(280, 45));
+        usernameField.setFont(
+                new Font("Arial", Font.PLAIN, 14));
 
-        usernameField.setBackground(Color.WHITE);
-        passwordField.setBackground(Color.WHITE);
+        passwordField.setFont(
+                new Font("Arial", Font.PLAIN, 14));
 
-        usernameField.setFont(new Font("Arial", Font.PLAIN, 14));
-        passwordField.setFont(new Font("Arial", Font.PLAIN, 14));
+        usernameField.setToolTipText(
+                "Enter your registered username");
 
-        // USERNAME
+        passwordField.setToolTipText(
+                "Enter your account password");
+
+        usernameField.getAccessibleContext()
+                .setAccessibleName("Username");
+
+        passwordField.getAccessibleContext()
+                .setAccessibleName("Password");
+
         gbc.gridx = 0;
         gbc.gridy = 0;
+
         form.add(usernameLabel, gbc);
 
         gbc.gridx = 1;
-        gbc.gridy = 0;
+
         form.add(usernameField, gbc);
 
-        // PASSWORD
         gbc.gridx = 0;
         gbc.gridy = 1;
+
         form.add(passwordLabel, gbc);
 
         gbc.gridx = 1;
-        gbc.gridy = 1;
+
         form.add(passwordField, gbc);
 
-        // BUTTONS - ORIGINAL FUNCTIONALITY
         loginButton.setMnemonic('L');
         registerButton.setMnemonic('R');
 
-        loginButton.setPreferredSize(new Dimension(110, 35));
-        registerButton.setPreferredSize(new Dimension(110, 35));
+        styleButton(loginButton);
+        styleButton(registerButton);
 
-        loginButton.setFont(new Font("Arial", Font.BOLD, 14));
-        registerButton.setFont(new Font("Arial", Font.BOLD, 14));
-       
-        JPanel buttons = new JPanel(new FlowLayout());
-        buttons.setBackground(new Color(245, 247, 251));
+        loginButton.setToolTipText(
+                "Login to your account");
+
+        registerButton.setToolTipText(
+                "Create an employee account");
+
+        JPanel buttons =
+                new JPanel(new FlowLayout());
+
+        buttons.setBackground(Color.WHITE);
 
         buttons.add(loginButton);
         buttons.add(registerButton);
 
-        // MAIN PANEL
         mainPanel.add(title, BorderLayout.NORTH);
         mainPanel.add(form, BorderLayout.CENTER);
         mainPanel.add(buttons, BorderLayout.SOUTH);
 
         add(mainPanel);
 
-        // EVENTS
         loginButton.addActionListener(e -> login());
+
         registerButton.addActionListener(e -> register());
 
         getRootPane().setDefaultButton(loginButton);
     }
 
+    private void styleButton(JButton button) {
+
+        button.setFont(
+                new Font("Arial", Font.BOLD, 13));
+
+        button.setBackground(Color.BLACK);
+        button.setForeground(Color.DARK_GRAY);
+
+        button.setPreferredSize(
+                new Dimension(120, 38));
+    }
+
     private void login() {
 
         String username =
-                InputValidator.sanitize(usernameField.getText());
+                InputValidator.sanitize(
+                        usernameField.getText());
 
-        char[] password = passwordField.getPassword();
+        char[] password =
+                passwordField.getPassword();
 
         if (!InputValidator.isValidName(username)
                 || password.length == 0) {
@@ -149,25 +192,34 @@ public class LoginFrame extends JFrame {
                     "Enter a valid username and password.");
 
             Arrays.fill(password, '\0');
+
             return;
         }
 
         setButtonsEnabled(false);
 
         LoadingHelper loading =
-                new LoadingHelper(this, "Logging in...");
+                new LoadingHelper(
+                        this,
+                        "Logging in...");
 
-        new SwingWorker<User, Void>() {
+        SwingWorker<User, Void> worker =
+                new SwingWorker<User, Void>() {
 
             @Override
-            protected User doInBackground() throws Exception {
-                return authService.login(username, password);
+            protected User doInBackground()
+                    throws Exception {
+
+                return authService.login(
+                        username,
+                        password);
             }
 
             @Override
             protected void done() {
 
                 loading.hide();
+
                 setButtonsEnabled(true);
 
                 try {
@@ -178,6 +230,7 @@ public class LoginFrame extends JFrame {
                             new DashboardFrame(user);
 
                     dashboard.setVisible(true);
+
                     dispose();
 
                 } catch (InterruptedException e) {
@@ -204,55 +257,68 @@ public class LoginFrame extends JFrame {
                     passwordField.setText("");
                 }
             }
-
-        }.execute();
+        };
 
         loading.show();
+        worker.execute();
     }
 
     private void register() {
 
         String username =
-                InputValidator.sanitize(usernameField.getText());
+                InputValidator.sanitize(
+                        usernameField.getText());
 
-        char[] password = passwordField.getPassword();
+        char[] password =
+                passwordField.getPassword();
 
         if (!InputValidator.isValidName(username)) {
 
             ErrorDialog.showError(
                     this,
-                    "Enter a valid username.");
+                    "Enter a valid employee username.");
 
             Arrays.fill(password, '\0');
+
             return;
         }
 
-        if (password.length < 8 || password.length > 128) {
+        if (password.length < 8
+                || password.length > 128) {
 
             ErrorDialog.showError(
                     this,
                     "Password must contain 8 to 128 characters.");
 
             Arrays.fill(password, '\0');
+
             return;
         }
 
         setButtonsEnabled(false);
 
         LoadingHelper loading =
-                new LoadingHelper(this, "Registering employee...");
+                new LoadingHelper(
+                        this,
+                        "Registering employee...");
 
-        new SwingWorker<Boolean, Void>() {
+        SwingWorker<Boolean, Void> worker =
+                new SwingWorker<Boolean, Void>() {
 
             @Override
-            protected Boolean doInBackground() throws Exception {
-                return authService.registerEmployee(username, password);
+            protected Boolean doInBackground()
+                    throws Exception {
+
+                return authService.registerEmployee(
+                        username,
+                        password);
             }
 
             @Override
             protected void done() {
 
                 loading.hide();
+
                 setButtonsEnabled(true);
 
                 try {
@@ -263,12 +329,22 @@ public class LoginFrame extends JFrame {
                                 LoginFrame.this,
                                 "Registration successful. Please login.");
 
-                        passwordField.setText("");
+                        usernameField.requestFocusInWindow();
+
+                    } else {
+
+                        ErrorDialog.showError(
+                                LoginFrame.this,
+                                "Registration failed.");
                     }
 
                 } catch (InterruptedException e) {
 
                     Thread.currentThread().interrupt();
+
+                    ErrorDialog.showError(
+                            LoginFrame.this,
+                            "Registration interrupted.");
 
                 } catch (ExecutionException e) {
 
@@ -286,10 +362,10 @@ public class LoginFrame extends JFrame {
                     passwordField.setText("");
                 }
             }
-
-        }.execute();
+        };
 
         loading.show();
+        worker.execute();
     }
 
     private void setButtonsEnabled(boolean enabled) {

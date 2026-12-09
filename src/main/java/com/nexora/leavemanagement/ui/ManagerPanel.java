@@ -1,4 +1,3 @@
-
 package com.nexora.leavemanagement.ui;
 
 import com.nexora.leavemanagement.model.LeaveRequest;
@@ -29,76 +28,44 @@ public class ManagerPanel extends JPanel {
                             "Status"
                     }, 0) {
 
-                @Override
-                public boolean isCellEditable(int row, int column) {
-                    return false;
-                }
-            };
+        @Override
+        public boolean isCellEditable(int row, int column) {
+            return false;
+        }
+    };
 
     private final JTable table = new JTable(model);
 
-    private final JButton approveButton = new JButton("Approve");
-    private final JButton rejectButton = new JButton("Reject");
-    private final JButton refreshButton = new JButton("Refresh");
+    private final JButton approveButton =
+            new JButton("Approve");
+
+    private final JButton rejectButton =
+            new JButton("Reject");
+
+    private final JButton refreshButton =
+            new JButton("Refresh");
 
     private final JLabel emptyLabel =
-            new JLabel("No leave requests found.",
+            new JLabel(
+                    "<html><center>No data found.<br>"
+                            + "There are no leave requests available."
+                            + "</center></html>",
                     SwingConstants.CENTER);
+
+    private final JPanel tableContainer =
+            new JPanel(new CardLayout());
 
     public ManagerPanel() {
 
         setLayout(new BorderLayout(10, 10));
 
-        JPanel buttons = new JPanel(
-                new FlowLayout(FlowLayout.CENTER));
+        setBackground(Color.WHITE);
 
-        // Dark foreground text (no background change)
-        Color darkText = new Color(20, 35, 60);
+        setBorder(
+                BorderFactory.createEmptyBorder(
+                        20, 20, 20, 20));
 
-        approveButton.setForeground(darkText);
-        rejectButton.setForeground(darkText);
-        refreshButton.setForeground(darkText);
-
-        approveButton.setFont(
-                new Font("Arial", Font.BOLD, 14));
-
-        rejectButton.setFont(
-                new Font("Arial", Font.BOLD, 14));
-
-        refreshButton.setFont(
-                new Font("Arial", Font.BOLD, 14));
-
-        approveButton.setMnemonic('A');
-        rejectButton.setMnemonic('J');
-        refreshButton.setMnemonic('R');
-
-        buttons.add(approveButton);
-        buttons.add(rejectButton);
-        buttons.add(refreshButton);
-
-        table.setRowHeight(30);
-        table.setAutoCreateRowSorter(true);
-        table.setFillsViewportHeight(true);
-
-        // Dark table headings
-        table.getTableHeader().setFont(
-                new Font("Arial", Font.BOLD, 14));
-
-        table.getTableHeader().setForeground(
-                new Color(20, 35, 60));
-
-        table.setFont(
-                new Font("Arial", Font.PLAIN, 13));
-
-        emptyLabel.setFont(
-                new Font("Arial", Font.PLAIN, 16));
-
-        emptyLabel.setForeground(
-                new Color(20, 35, 60));
-
-        add(buttons, BorderLayout.NORTH);
-        add(new JScrollPane(table), BorderLayout.CENTER);
-        add(emptyLabel, BorderLayout.SOUTH);
+        createUI();
 
         approveButton.addActionListener(
                 e -> updateStatus(true));
@@ -112,17 +79,94 @@ public class ManagerPanel extends JPanel {
         loadLeaves();
     }
 
+    private void createUI() {
+
+        JPanel buttons = new JPanel(
+                new FlowLayout(FlowLayout.CENTER, 15, 10));
+
+        buttons.setBackground(Color.WHITE);
+
+        styleButton(approveButton, 'A');
+        styleButton(rejectButton, 'J');
+        styleButton(refreshButton, 'R');
+
+        approveButton.setToolTipText(
+                "Approve selected pending leave request");
+
+        rejectButton.setToolTipText(
+                "Reject selected pending leave request");
+
+        refreshButton.setToolTipText(
+                "Refresh all employee leave requests");
+
+        buttons.add(approveButton);
+        buttons.add(rejectButton);
+        buttons.add(refreshButton);
+
+        table.setRowHeight(34);
+        table.setAutoCreateRowSorter(true);
+        table.setFillsViewportHeight(true);
+
+        table.setSelectionBackground(Color.LIGHT_GRAY);
+        table.setSelectionForeground(Color.BLACK);
+
+        table.getTableHeader().setFont(
+                new Font("Arial", Font.BOLD, 14));
+
+        table.getTableHeader().setReorderingAllowed(false);
+
+        table.getAccessibleContext()
+                .setAccessibleName(
+                        "All employee leave requests");
+
+        JScrollPane scrollPane = new JScrollPane(table);
+
+        scrollPane.setBorder(
+                BorderFactory.createLineBorder(
+                        new Color(180, 180, 180)));
+
+        emptyLabel.setFont(
+                new Font("Arial", Font.BOLD, 17));
+
+        emptyLabel.setForeground(Color.DARK_GRAY);
+        emptyLabel.setBackground(Color.WHITE);
+        emptyLabel.setOpaque(true);
+
+        tableContainer.add(scrollPane, "TABLE");
+        tableContainer.add(emptyLabel, "EMPTY");
+
+        add(buttons, BorderLayout.NORTH);
+        add(tableContainer, BorderLayout.CENTER);
+    }
+
+    private void styleButton(JButton button, char mnemonic) {
+
+        button.setFont(
+                new Font("Arial", Font.BOLD, 13));
+
+        button.setBackground(Color.BLACK);
+        button.setForeground(Color.DARK_GRAY);
+
+        button.setMnemonic(mnemonic);
+
+        button.setPreferredSize(
+                new Dimension(125, 38));
+    }
+
     private void loadLeaves() {
 
         setButtonsEnabled(false);
-        emptyLabel.setText("Loading leave requests...");
 
-        Window window = SwingUtilities.getWindowAncestor(this);
+        Window window =
+                SwingUtilities.getWindowAncestor(this);
 
         LoadingHelper loading =
-                new LoadingHelper(window, "Loading all leave requests...");
+                new LoadingHelper(
+                        window,
+                        "Loading all leave requests...");
 
-        new SwingWorker<List<LeaveRequest>, Void>() {
+        SwingWorker<List<LeaveRequest>, Void> worker =
+                new SwingWorker<List<LeaveRequest>, Void>() {
 
             @Override
             protected List<LeaveRequest> doInBackground()
@@ -156,30 +200,35 @@ public class ManagerPanel extends JPanel {
                         });
                     }
 
-                    emptyLabel.setVisible(leaves.isEmpty());
+                    CardLayout layout =
+                            (CardLayout) tableContainer.getLayout();
 
                     if (leaves.isEmpty()) {
-                        emptyLabel.setText("No leave requests found.");
+                        layout.show(tableContainer, "EMPTY");
+                    } else {
+                        layout.show(tableContainer, "TABLE");
                     }
 
                 } catch (InterruptedException e) {
 
                     Thread.currentThread().interrupt();
 
-                } catch (ExecutionException e) {
-
-                    emptyLabel.setVisible(true);
-                    emptyLabel.setText("Unable to load leave requests.");
-
                     ErrorDialog.showError(
                             ManagerPanel.this,
-                            "Unable to load leave requests.");
+                            "Loading operation interrupted.");
+
+                } catch (ExecutionException e) {
+
+                    ErrorDialog.showRetryDialog(
+                            ManagerPanel.this,
+                            "Unable to load leave requests.",
+                            () -> loadLeaves());
                 }
             }
-
-        }.execute();
+        };
 
         loading.show();
+        worker.execute();
     }
 
     private void updateStatus(boolean approve) {
@@ -197,9 +246,11 @@ public class ManagerPanel extends JPanel {
 
         int row = table.convertRowIndexToModel(selectedRow);
 
-        long id = ((Number) model.getValueAt(row, 0)).longValue();
+        long id = ((Number) model.getValueAt(row, 0))
+                .longValue();
 
-        String status = model.getValueAt(row, 6).toString();
+        String status =
+                String.valueOf(model.getValueAt(row, 6));
 
         if (!LeaveStatus.PENDING.name().equals(status)) {
 
@@ -222,17 +273,28 @@ public class ManagerPanel extends JPanel {
             return;
         }
 
+        updateStatusById(id, approve);
+    }
+
+    private void updateStatusById(
+            long id, boolean approve) {
+
         setButtonsEnabled(false);
 
-        Window window = SwingUtilities.getWindowAncestor(this);
+        Window window =
+                SwingUtilities.getWindowAncestor(this);
 
         LoadingHelper loading =
-                new LoadingHelper(window, "Updating leave request...");
+                new LoadingHelper(
+                        window,
+                        "Updating leave request...");
 
-        new SwingWorker<Boolean, Void>() {
+        SwingWorker<Boolean, Void> worker =
+                new SwingWorker<Boolean, Void>() {
 
             @Override
-            protected Boolean doInBackground() throws Exception {
+            protected Boolean doInBackground()
+                    throws Exception {
 
                 return approve
                         ? service.approveLeave(id)
@@ -243,6 +305,7 @@ public class ManagerPanel extends JPanel {
             protected void done() {
 
                 loading.hide();
+                setButtonsEnabled(true);
 
                 try {
 
@@ -258,28 +321,31 @@ public class ManagerPanel extends JPanel {
 
                         ErrorDialog.showError(
                                 ManagerPanel.this,
-                                "Request already processed.");
+                                "This request has already been processed.");
                     }
+
+                    loadLeaves();
 
                 } catch (InterruptedException e) {
 
                     Thread.currentThread().interrupt();
 
-                } catch (ExecutionException e) {
-
                     ErrorDialog.showError(
                             ManagerPanel.this,
-                            "Unable to update leave request.");
+                            "Operation interrupted.");
 
-                } finally {
+                } catch (ExecutionException e) {
 
-                    loadLeaves();
+                    ErrorDialog.showRetryDialog(
+                            ManagerPanel.this,
+                            "Unable to update leave request.",
+                            () -> updateStatusById(id, approve));
                 }
             }
-
-        }.execute();
+        };
 
         loading.show();
+        worker.execute();
     }
 
     private void setButtonsEnabled(boolean enabled) {

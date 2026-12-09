@@ -22,9 +22,7 @@ public class LeaveService {
         boolean saved = repository.saveLeave(leave);
 
         if (saved) {
-            AnalyticsLogger.log(
-                    "Leave application submitted by "
-                            + leave.getEmployeeName());
+            AnalyticsLogger.logLeaveApplied();
         }
 
         return saved;
@@ -50,14 +48,19 @@ public class LeaveService {
 
         if (leave.getLeaveType() == null) {
             throw new IllegalArgumentException(
-                    "Select leave type.");
+                    "Please select leave type.");
         }
 
         if (leave.getStartDate() == null
                 || leave.getEndDate() == null) {
 
             throw new IllegalArgumentException(
-                    "Enter valid leave dates.");
+                    "Please enter valid leave dates.");
+        }
+
+        if (leave.getStartDate().isBefore(LocalDate.now())) {
+            throw new IllegalArgumentException(
+                    "Past dates are not allowed.");
         }
 
         if (leave.getEndDate().isBefore(
@@ -67,21 +70,9 @@ public class LeaveService {
                     "End date cannot be before start date.");
         }
 
-        if (leave.getStartDate().isBefore(
-                LocalDate.now())) {
-
+        if (!InputValidator.isValidReason(reason)) {
             throw new IllegalArgumentException(
-                    "Past dates are not allowed.");
-        }
-
-        if (reason.isBlank()) {
-            throw new IllegalArgumentException(
-                    "Leave reason is required.");
-        }
-
-        if (reason.length() > 500) {
-            throw new IllegalArgumentException(
-                    "Reason cannot exceed 500 characters.");
+                    "Reason is required and must not exceed 500 characters.");
         }
 
         leave.setEmployeeName(name);
@@ -97,24 +88,24 @@ public class LeaveService {
     public List<LeaveRequest> getEmployeeLeaves(
             String name) throws SQLException {
 
-        if (!InputValidator.isValidName(name)) {
+        String cleanName = InputValidator.sanitize(name);
+
+        if (!InputValidator.isValidName(cleanName)) {
             throw new IllegalArgumentException(
                     "Enter a valid employee name.");
         }
 
-        return repository.getEmployeeLeaves(name.trim());
+        return repository.getEmployeeLeaves(cleanName);
     }
 
     public boolean approveLeave(long id)
             throws SQLException {
 
-        boolean updated =
-                repository.updateLeaveStatus(
-                        id, LeaveStatus.APPROVED);
+        boolean updated = repository.updateLeaveStatus(
+                id, LeaveStatus.APPROVED);
 
         if (updated) {
-            AnalyticsLogger.log(
-                    "Leave request approved. ID: " + id);
+            AnalyticsLogger.logLeaveApproved(id);
         }
 
         return updated;
@@ -123,13 +114,11 @@ public class LeaveService {
     public boolean rejectLeave(long id)
             throws SQLException {
 
-        boolean updated =
-                repository.updateLeaveStatus(
-                        id, LeaveStatus.REJECTED);
+        boolean updated = repository.updateLeaveStatus(
+                id, LeaveStatus.REJECTED);
 
         if (updated) {
-            AnalyticsLogger.log(
-                    "Leave request rejected. ID: " + id);
+            AnalyticsLogger.logLeaveRejected(id);
         }
 
         return updated;

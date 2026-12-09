@@ -1,5 +1,6 @@
 package com.nexora.leavemanagement;
 
+import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
 
@@ -13,14 +14,27 @@ public class Main {
         try {
             UIManager.setLookAndFeel(
                     UIManager.getSystemLookAndFeelClassName());
+
         } catch (Exception e) {
-            e.printStackTrace();
+            JOptionPane.showMessageDialog(
+                    null,
+                    "Unable to apply application theme.",
+                    "Warning",
+                    JOptionPane.WARNING_MESSAGE);
         }
 
         try {
             DatabaseInitializer.initializeDatabase();
+
         } catch (RuntimeException e) {
-            e.printStackTrace();
+
+            JOptionPane.showMessageDialog(
+                    null,
+                    "Database connection failed.\n"
+                            + "Please check the database configuration and try again.",
+                    "Database Error",
+                    JOptionPane.ERROR_MESSAGE);
+
             return;
         }
 
