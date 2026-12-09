@@ -160,21 +160,33 @@ On startup, the application initializes the H2 database and opens the login wind
 
 ## Download Application
 
-You can download the runnable JAR file from the GitHub Releases page.
+Download the latest runnable JAR file from the GitHub Releases section.
 
-**Latest Release:** [Employee Leave Management System v1.0](https://github.com/Nandini-Mali/Employee_Leave_Management_System/releases/tag/v1.0)
+**Latest Release:** v1.1.0
+
+### What's New in v1.1.0
+
+- Improved Login UI design.
+- Updated Login and Register button styling.
+- Adjusted font sizes and input field dimensions.
+- Improved black, white, and grey theme.
+- Minor UI improvements.
 
 ### Download and Run
 
-1. Open the GitHub Releases page.
-2. Download `Employee_Leave_Management_System-1.0-SNAPSHOT.jar`.
-3. Make sure Java 17 or later is installed.
-4. Open Command Prompt in the downloaded JAR file's folder.
-5. Run:
+1. Open the GitHub repository.
+2. Navigate to the Releases section.
+3. Open the `v1.1.0` release.
+4. Download `Employee_Leave_Management_System-1.0-SNAPSHOT.jar`.
+5. Make sure Java 17 or later is installed.
+6. Open Command Prompt in the downloaded JAR file's folder.
+7. Run the following command:
 
 ```bash
 java -jar Employee_Leave_Management_System-1.0-SNAPSHOT.jar
 ```
+
+The Employee Leave Management System login window will open.
 
 ## Running Unit Tests
 
